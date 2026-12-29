@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Niri + Luma
+Comment=Escritorio Niri con pantalla virtual para Luma
+Exec=/usr/local/share/wayland-sessions/niri-luma-session
+Type=Application
+DesktopNames=niri

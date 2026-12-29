@@ -1,0 +1,32 @@
+# Compilación y distribución local
+/target/
+/luma
+/Luma.exe
+/tools/adb
+/tools/adb.exe
+/Niri/niri
+/Niri/niri-*.tar.gz
+/Niri/niri-*/
+*.zip
+!iPad/Luma-iPad.zip
+
+# Proyectos y firmas locales
+.DS_Store
+xcuserdata/
+DerivedData/
+.build/
+.swiftpm/
+*.xcarchive/
+*.ipa
+*.p12
+*.p8
+*.mobileprovision
+*.pem
+*.key
+
+# Desarrollo
+__pycache__/
+*.pyc
+.env
+.env.*
+*.log

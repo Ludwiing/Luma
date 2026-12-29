@@ -1,0 +1,77 @@
+diff --git a/src/backend/headless.rs b/src/backend/headless.rs
+index 0b8c8e8..a5f5754 100644
+--- a/src/backend/headless.rs
++++ b/src/backend/headless.rs
+@@ -223,6 +223,7 @@ impl Headless {
+ 
+         // Remove from niri
+         niri.remove_output(&output);
++        niri.ipc_outputs_changed = true;
+ 
+         Ok(())
+     }
+diff --git a/src/backend/tty.rs b/src/backend/tty.rs
+index 5f3e598..0b8bdaa 100644
+--- a/src/backend/tty.rs
++++ b/src/backend/tty.rs
+@@ -2447,6 +2447,7 @@ impl Tty {
+ 
+         // Remove from niri
+         niri.remove_output(&output);
++        niri.ipc_outputs_changed = true;
+ 
+         Ok(())
+     }
+diff --git a/src/ipc/server.rs b/src/ipc/server.rs
+index c42afbe..faf99ca 100644
+--- a/src/ipc/server.rs
++++ b/src/ipc/server.rs
+@@ -464,6 +464,9 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
+             let width = width.unwrap_or(1920);
+             let height = height.unwrap_or(1080);
+             let refresh_rate = refresh_rate.unwrap_or(60);
++            if width == 0 || height == 0 || !(1..=1000).contains(&refresh_rate) {
++                return Err("invalid virtual output mode".into());
++            }
+             let (tx, rx) = async_channel::bounded(1);
+ 
+             ctx.event_loop.insert_idle(move |state| {
+diff --git a/src/niri.rs b/src/niri.rs
+index 8637cb9..e35f2cb 100644
+--- a/src/niri.rs
++++ b/src/niri.rs
+@@ -750,7 +750,12 @@ impl State {
+             || env::var_os("DISPLAY").is_some();
+ 
+         let mut backend = if headless {
+-            let headless = Headless::new();
++            let mut headless = Headless::new();
++            // A socket-backed headless session must also serve screencopy.
++            // The ordinary desktop uses the existing TTY renderer.
++            if create_wayland_socket {
++                headless.add_renderer()?;
++            }
+             Backend::Headless(headless)
+         } else if has_display {
+             let winit = Winit::new(config.clone(), event_loop.clone())?;
+@@ -2901,7 +2906,19 @@ impl Niri {
+         outputs.sort_unstable_by(|a, b| a.name.compare(&b.name));
+ 
+         // Place all outputs with explicitly configured position first, then the unconfigured ones.
+-        outputs.sort_by_key(|d| d.config.is_none());
++        // A newly positioned software monitor must not displace an existing
++        // physical monitor that uses automatic placement. Keep the original
++        // ordering for all hardware, then append virtual monitors in ID order.
++        outputs.sort_by_key(|d| {
++            let virtual_id = if d.name.make.as_deref() == Some("niri")
++                && d.name.model.as_deref() == Some("virtual")
++            {
++                d.name.connector.strip_prefix("HEADLESS-").and_then(|s| s.parse::<u32>().ok())
++            } else {
++                None
++            };
++            (virtual_id, d.config.is_none())
++        });
+ 
+         trace!(
+             "placing outputs in order: {:?}",

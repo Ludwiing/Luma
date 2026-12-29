@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101112">
+<title>Luma · Visor</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#000;color:#f6f8f5;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden;height:100%;touch-action:manipulation}
+canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+main{background:radial-gradient(ellipse at 50% 15%,#252d25,#101112 67%);height:100%;text-align:center;position:relative;display:grid;place-content:center;padding:28px}
+svg{margin:auto;display:block}h1{font-size:32px;letter-spacing:-1.4px;margin:20px 0 8px}p{font-size:16px;color:#b1b6b7;line-height:1.5;margin:0 auto;max-width:370px}
+nav{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;border:1px solid #ffffff29;background:#161719ed;box-shadow:0 8px 24px #0004;border-radius:28px;padding:6px 8px 6px 16px;font-size:13px;color:#d8dad7;white-space:nowrap}
+button{font:inherit;font-weight:600;border:0;background:#c4f86a;color:#121611;padding:11px 16px;border-radius:22px;cursor:pointer}button#leave{background:#303232;color:#fff}
+i{display:inline-block;background:#c4f86a;border-radius:99px;width:7px;height:7px}
+[hidden]{display:none!important}body.quiet{cursor:none}body.quiet nav{display:none}
+</style>
+<body>
+<canvas aria-label="Pantalla remota"></canvas>
+<main>
+<svg viewBox="0 0 1024 1024" width="68" height="68"><rect width="1024" height="1024" rx="245" fill="#C4F86A"/><rect x="132" y="196" width="568" height="398" rx="82" fill="#121611"/><rect x="274" y="380" width="668" height="498" rx="132" fill="#C4F86A"/><rect x="324" y="430" width="568" height="398" rx="82" fill="#121611"/><rect x="396" y="502" width="424" height="254" rx="20" fill="#C4F86A"/></svg>
+<h1>Conectando a Luma</h1><p>Preparando la pantalla en el ordenador…</p>
+</main>
+<nav hidden><i></i><span>Luma</span><button id="full">Pantalla completa</button><button id="leave">Salir</button></nav>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false,colorSpace:'srgb'}),panel=$('main'),bar=$('nav'),full=$('#full');
+let socket,finished=false,hideTimer,wake;
+const finish=(message)=>{
+  if(finished)return;
+  finished=true;
+  socket?.close();
+  wake?.release();
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  panel.hidden=false;bar.hidden=true;
+  document.body.classList.remove('quiet');
+  $('h1').textContent='Sesión cerrada';
+  $('p').textContent=message||'Pulsa Conectar en el ordenador para iniciar una nueva sesión.';
+};
+async function keepAwake(){
+  if(!document.hidden&&!finished&&navigator.wakeLock&&(!wake||wake.released)){
+    try{wake=await navigator.wakeLock.request('screen')}catch{}
+  }
+}
+function controls(){
+  if(!panel.hidden)return;
+  clearTimeout(hideTimer);
+  document.body.classList.remove('quiet');
+  hideTimer=setTimeout(()=>document.body.classList.add('quiet'),3200);
+}
+document.addEventListener('pointerdown',controls);
+document.addEventListener('visibilitychange',keepAwake);
+window.addEventListener('pagehide',()=>finish());
+$('#leave').onclick=()=>finish();
+const root=document.documentElement;
+full.hidden=!root.requestFullscreen&&!root.webkitRequestFullscreen;
+full.onclick=async()=>{
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement){
+      await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    }else{
+      await (root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+    }
+    keepAwake();
+  }catch{full.textContent='No disponible'}
+};
+for(const event of ['fullscreenchange','webkitfullscreenchange'])
+ document.addEventListener(event,()=>full.textContent=document.fullscreenElement||document.webkitFullscreenElement?'Reducir':'Pantalla completa');
+function device(){
+  const u=navigator.userAgent;
+  if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return 'iPad';
+  if(/iPhone/.test(u))return 'iPhone';
+  if(/Android/.test(u))return 'Android';
+  return /Macintosh/.test(u)?'Mac':'Web';
+}
+async function measure(){
+ const samples=[];
+ let previous;
+ for(let i=0;i<13;i++){
+   const t=await new Promise(requestAnimationFrame);
+   if(previous)samples.push(t-previous);
+   previous=t;
+ }
+ const ms=samples.sort((a,b)=>a-b)[Math.floor(samples.length/2)];
+ return Math.max(24,Math.min(120,Math.round(1000/(ms||16.667))));
+}
+async function start(){
+ const token=location.hash.slice(1);
+ if(!/^[a-f0-9]{48}$/.test(token)){finish('Escanea el código QR completo que aparece en Luma.');return}
+ history.replaceState(null,'',location.pathname);
+ const hz=await Promise.race([measure(),new Promise(r=>setTimeout(()=>r(60),650))]);
+ const density=window.devicePixelRatio||1;
+ const wide=innerWidth>=innerHeight;
+ const sizes=[screen.width||innerWidth,screen.height||innerHeight].sort((a,b)=>a-b);
+ if(wide)sizes.reverse();
+ const [w,h]=sizes.map(n=>Math.max(128,Math.round(n*density)));
+ socket=new WebSocket('ws://'+location.host+'/live','luma-'+token);
+ socket.binaryType='blob';
+ socket.onopen=()=>socket.send(['LUMA/1',w,h,hz,device()].join(' '));
+ socket.onclose=()=>finish();
+ socket.onerror=()=>finish('El enlace ya no está disponible. Genera otro desde el ordenador.');
+ let last=0,seq=0;
+ socket.onmessage=async({data})=>{
+   const id=++seq;
+   if(!(data instanceof Blob))return;
+   let frame,url;
+   try{
+     const blob=data.slice(0,data.size,'image/jpeg');
+     if(window.createImageBitmap)frame=await createImageBitmap(blob);
+     else{
+        frame=new Image();url=URL.createObjectURL(blob);frame.src=url;await frame.decode();
+     }
+     if(!finished&&id>last){
+        last=id;
+        if(frame.width!==canvas.width||frame.height!==canvas.height){canvas.width=frame.width;canvas.height=frame.height}
+        ctx.drawImage(frame,0,0);
+        if(!panel.hidden){panel.hidden=true;bar.hidden=false;controls();keepAwake()}
+     }
+     if(socket.readyState===WebSocket.OPEN)socket.send('1');
+   }catch{finish('El navegador no pudo mostrar la imagen. Actualízalo y vuelve a conectar.')}
+   finally{frame?.close?.();if(url)URL.revokeObjectURL(url)}
+ };
+}
+start().catch(()=>finish('No se pudo abrir el visor en este navegador.'));
+</script>
+</body></html>

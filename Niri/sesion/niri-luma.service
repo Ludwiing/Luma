@@ -1,0 +1,14 @@
+[Unit]
+Description=Niri + Luma (sesión con monitor virtual)
+BindsTo=graphical-session.target
+Before=graphical-session.target
+Wants=graphical-session-pre.target
+After=graphical-session-pre.target
+Wants=xdg-desktop-autostart.target
+Before=xdg-desktop-autostart.target
+
+[Service]
+Slice=session.slice
+Type=notify
+UnsetEnvironment=NIRI_BACKEND NIRI_SOCKET WAYLAND_DISPLAY WAYLAND_SOCKET DISPLAY
+ExecStart=%h/.local/lib/luma-niri/niri --session
