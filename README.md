@@ -2,11 +2,24 @@
 
 Luma convierte una tableta o un teléfono en un monitor auxiliar. La aplicación de escritorio está escrita en Rust. El visor funciona en el navegador, con un receptor nativo opcional para el cable de iPad y iPhone. El ratón y el teclado del ordenador siguen controlando las ventanas.
 
+## [Descargar Luma 0.3.1](https://github.com/Ludwiing/Luma/releases/tag/v0.3.1)
+
+| Sistema | Descarga directa | Cómo instalar |
+| --- | --- | --- |
+| Windows x64 | [Instalador MSI](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Windows-x64.msi) · [ZIP portátil](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Windows-x64-portable.zip) | Abre el MSI o extrae el ZIP y ejecuta `Luma.exe`. |
+| Debian y Ubuntu x86_64 | [Paquete .deb](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Linux-amd64.deb) | Abre el archivo con el instalador de paquetes. |
+| Linux x86_64, incluido CachyOS | [Archivo .tar.gz](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Linux-x86_64.tar.gz) | Extrae la carpeta y ejecuta `bash instalar-linux.sh` dentro de ella. |
+| iPad con a-Shell mini | [Visor USB](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/luma.py) | También puedes usar **Preparar iPad → Copiar por USB**. [Guía del iPad](iPad/README.md). |
+
+Necesitas FFmpeg para transmitir vídeo. El paquete Debian lo incluye como dependencia. Los paquetes de Linux requieren glibc 2.35 o posterior. Los binarios de Windows no tienen firma Authenticode. [Ver requisitos, notas de versión y sumas SHA-256](https://github.com/Ludwiing/Luma/releases/tag/v0.3.1).
+
+**Niri y CachyOS.** Para extender el escritorio, consulta la [guía de Niri + Luma](Niri/README.md). El [complemento opcional](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Niri-CachyOS-x86_64.tar.gz) necesita glibc 2.44 o posterior y libdisplay-info.so.3. Instala la aplicación principal primero. Si ya tienes la sesión Niri + Luma disponible, puedes conservarla.
+
 ![Ventana de Luma](Vista.png)
 
 ## Primeros pasos en Linux
 
-Este repositorio contiene el código fuente de Luma 0.3.1. Para compilar necesitas Rust estable con Cargo, un compilador de C y las bibliotecas de desarrollo de tu escritorio. Para transmitir vídeo instala FFmpeg con soporte JPEG. El [visor de iPad por USB-C](iPad/README.md) funciona con a-Shell mini sin necesidad de un Mac.
+Si descargaste un ejecutable, ya puedes pasar a [conectar el iPad](#ipad-por-usb-c-en-cachyos) o [elegir otra conexión](#conexiones). Si prefieres compilar, necesitas Rust estable con Cargo, un compilador de C y las bibliotecas de desarrollo de tu escritorio. El [visor de iPad por USB-C](iPad/README.md) funciona con a-Shell mini sin necesidad de un Mac.
 
 ```sh
 git clone https://github.com/Ludwiing/Luma.git

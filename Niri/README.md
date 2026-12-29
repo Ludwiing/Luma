@@ -2,6 +2,13 @@
 
 Esta sesión experimental permite que Luma cree una pantalla virtual independiente a la derecha de tu escritorio en Niri. Convive con la sesión de Niri del sistema. Las dos leen tu configuración habitual.
 
+## Instalar el complemento precompilado
+
+1. Descarga e instala [Luma para Linux](https://github.com/Ludwiing/Luma/releases/tag/v0.3.1).
+2. Si usas CachyOS x86_64 con Niri, systemd, SDDM, glibc 2.44 o posterior y libdisplay-info.so.3, descarga el [complemento Niri + Luma](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Niri-CachyOS-x86_64.tar.gz). Si ya tienes esta sesión instalada y funciona, puedes seguir usándola.
+3. Extrae el archivo, abre una terminal en la carpeta `Luma-Niri` y consulta `INSTALAR.md`. Ejecuta `./niri validate` y luego `bash instalar.sh` como usuario habitual. El instalador pide autorización para añadir la entrada de acceso.
+4. Pasa a [Primera conexión](#primera-conexión). Si tu sistema requiere otra compilación, están disponibles las [fuentes completas del complemento con sus dependencias](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Niri-fuentes.tar.zst).
+
 ## Instalación desde el código fuente
 
 El instalador está orientado a CachyOS x86_64 con Niri, systemd de usuario y SDDM. Comprueba que el selector de sesiones lee `/usr/local/share/wayland-sessions`. Necesitas Git, Rust estable y las [dependencias de compilación de Niri](https://github.com/djmaze/niri/blob/6970ce9ac4d215921ba4383367dd819464e54f91/docs/wiki/Getting-Started.md#building).

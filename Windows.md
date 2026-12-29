@@ -1,5 +1,7 @@
 # Luma en Windows
 
+Descarga el [instalador de Windows x64](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Windows-x64.msi) y busca **Luma** en el menú Inicio después de instalarlo. Para usar la [edición portátil](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Windows-x64-portable.zip), extrae toda la carpeta y abre **Luma.exe**. Los archivos carecen de firma Authenticode. Las [sumas SHA-256](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/SHA256SUMS.txt) permiten verificar las descargas.
+
 La aplicación necesita Windows x64, una sesión gráfica local y FFmpeg disponible en `PATH`. Comprueba que la salida de `ffmpeg -devices` incluye `gdigrab`. Para compilar desde el código fuente usa `cargo build --release --locked` en la carpeta que contiene `Cargo.toml`. La aplicación quedará en `target\release\luma.exe`.
 
 Para usar Android por USB, coloca la versión para Windows de [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) en `PATH` o extrae `adb.exe` y sus bibliotecas en `tools` junto al ejecutable. Comprueba con `adb devices -l` que aparece el modelo con estado `device`.
