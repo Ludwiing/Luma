@@ -9,9 +9,10 @@ Luma convierte una tableta o un teléfono en un monitor auxiliar. La aplicación
 | Windows x64 | [Instalador MSI](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Windows-x64.msi) · [ZIP portátil](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Windows-x64-portable.zip) | Abre el MSI o extrae el ZIP y ejecuta `Luma.exe`. |
 | Debian y Ubuntu x86_64 | [Paquete .deb](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Linux-amd64.deb) | Abre el archivo con el instalador de paquetes. |
 | Linux x86_64, incluido CachyOS | [Archivo .tar.gz](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Linux-x86_64.tar.gz) | Extrae la carpeta y ejecuta `bash instalar-linux.sh` dentro de ella. |
+| macOS 13 o posterior, Intel y Apple Silicon | [Aplicación universal](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-macOS-universal.zip) | Extrae el ZIP y arrastra **Luma.app** a Aplicaciones. [Guía de Mac](Mac.md). |
 | iPad con a-Shell mini | [Visor USB](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/luma.py) | También puedes usar **Preparar iPad → Copiar por USB**. [Guía del iPad](iPad/README.md). |
 
-Necesitas FFmpeg para transmitir vídeo. El paquete Debian lo incluye como dependencia. Los paquetes de Linux requieren glibc 2.35 o posterior. Los binarios de Windows no tienen firma Authenticode. [Ver requisitos, notas de versión y sumas SHA-256](https://github.com/Ludwiing/Luma/releases/tag/v0.3.1).
+Necesitas FFmpeg para transmitir vídeo. El paquete Debian lo incluye como dependencia. Los paquetes de Linux requieren glibc 2.35 o posterior. Los binarios de Windows no tienen firma Authenticode. La app de Mac tiene firma local ad hoc y carece de notarización de Apple. [Ver requisitos, notas de versión y sumas SHA-256](https://github.com/Ludwiing/Luma/releases/tag/v0.3.1).
 
 **Niri y CachyOS.** Para extender el escritorio, consulta la [guía de Niri + Luma](Niri/README.md). El [complemento opcional](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-Niri-CachyOS-x86_64.tar.gz) necesita glibc 2.44 o posterior y libdisplay-info.so.3. Instala la aplicación principal primero. Si ya tienes la sesión Niri + Luma disponible, puedes conservarla.
 
@@ -77,8 +78,8 @@ Si tienes varias interfaces, pulsa **Elegir red** y selecciona la dirección IPv
 | Sway o Hyprland | Salida temporal creada con `swaymsg` o `hyprctl` y captura Wayland con cursor. |
 | Otros escritorios Wayland | El portal de captura debe ofrecer el tipo de fuente virtual. Si solo permite monitor, se comparte una salida disponible. Requiere PipeWire, el portal del escritorio y GStreamer con `pipewiresrc`, `jpegenc` y `multipartmux`. |
 | X11 | Captura de un monitor activo con XRandR y FFmpeg. Para extender, habilita antes una salida adicional. |
-| [Windows x64](Windows.md) | Compilación local con Rust. Requiere FFmpeg con gdigrab y, para la creación automática, un controlador virtual compatible ya instalado y su herramienta de control. |
-| [macOS](Mac.md) | Compilación local con Xcode y Rust. Captura AVFoundation. Creación experimental de un monitor mediante una interfaz no pública de CoreGraphics. |
+| [Windows x64](Windows.md) | Requiere FFmpeg con gdigrab y, para la creación automática, un controlador virtual compatible ya instalado y su herramienta de control. |
+| [macOS](Mac.md) | Aplicación universal con captura AVFoundation. Creación experimental de un monitor mediante una interfaz no pública de CoreGraphics. |
 
 Si tu sistema no puede crear una salida virtual, puedes usar una pantalla auxiliar habilitada por un controlador externo o un adaptador de pantalla virtual y seleccionar esa salida en Luma.
 
@@ -113,7 +114,7 @@ En Linux con FFmpeg y GStreamer disponibles, ejecuta `cargo test --release --loc
 
 - **Linux**. Pasaron 29 pruebas. Se comprobó la creación y retirada de una salida temporal en sesiones aisladas de Sway y Niri + Luma. En Niri estándar se verificó compartir una ventana mediante el portal.
 - **iPad por USB-C**. Un iPad Pro de 13 pulgadas recibió una ventana animada a unos 60 fps con una resolución de 1920 × 1440 desde una sesión aislada de Niri + Luma con renderizado por software. Falta validar el inicio de sesión con NVIDIA en la pantalla física. El resultado depende del hardware y del contenido.
-- **Otras plataformas**. Se revisó la compilación cruzada para Windows y el código de macOS e iOS. Quedan pendientes las pruebas de vídeo en Android, Windows, macOS, Hyprland y los portales de GNOME y KDE. El visor de Swift Playground falló al abrir en iPadOS 27.2. Para ese caso usa a-Shell mini.
+- **Otras plataformas**. El instalador de Windows pasó las pruebas de instalación, diagnóstico y desinstalación. En macOS se verificaron las dos arquitecturas y la firma local de la app tras extraerla del ZIP. Quedan pendientes las pruebas de vídeo en Android, Windows, macOS, Hyprland y los portales de GNOME y KDE. El visor de Swift Playground falló al abrir en iPadOS 27.2. Para ese caso usa a-Shell mini.
 
 ## Componentes de terceros
 

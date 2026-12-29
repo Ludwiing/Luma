@@ -1,6 +1,10 @@
 # Luma en macOS
 
-El programa de escritorio se compila en el Mac. Puede compartir un monitor existente o, si el sistema lo permite, crear una pantalla extendida temporal llamada **Luma**.
+Descarga el [ZIP de Luma 0.3.1 para Mac](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/Luma-v0.3.1-macOS-universal.zip). Funciona en equipos Intel y Apple Silicon con macOS 13 o posterior. Extrae el archivo, arrastra **Luma.app** a **Aplicaciones** y consulta `LEEME.md` para instalar FFmpeg y las herramientas USB que necesites. Puedes omitir los pasos de compilación.
+
+El paquete tiene firma local ad hoc y carece de Developer ID y de notarización de Apple. macOS puede bloquear la apertura. Comprueba la [suma SHA-256](https://github.com/Ludwiing/Luma/releases/download/v0.3.1/SHA256SUMS.txt) y la procedencia de la descarga.
+
+Luma puede compartir un monitor existente o, si el sistema lo permite, crear una pantalla extendida temporal llamada **Luma**.
 
 La extensión es experimental y está pensada para uso local. Utiliza las clases no públicas `CGVirtualDisplay` de CoreGraphics mediante un puente Objective-C con gestión automática de memoria. Apple puede modificarlas o retirarlas. Esta versión no está preparada para distribuirse por la Mac App Store. La [implementación de pruebas de Chromium](https://chromium.googlesource.com/chromium/src/+/1b72286560637710932b4ef43908d0d6a121a432/ui/display/mac/test/virtual_display_util_mac.mm) ilustra la técnica de creación de una pantalla temporal.
 
@@ -41,4 +45,4 @@ En un Mac y un iPad compatibles también puedes usar [Sidecar por USB](https://s
 
 ## Estado de validación
 
-En Linux pasó la verificación de tipos de Rust con `cargo check` para `aarch64-apple-darwin`. Se comprobó la lógica de creación, control de errores y liberación con una implementación simulada del puente. También se analizó la sintaxis de Objective-C con declaraciones de prueba. Quedan pendientes la compilación con el SDK de macOS y el ensayo en un Mac real.
+La aplicación se compiló en un equipo Intel con el SDK de macOS. Pasaron 14 pruebas unitarias y se omitieron tres pruebas multimedia. Se verificaron las arquitecturas arm64 y x86_64 y la firma local antes y después de extraer el ZIP. Queda por probar la transmisión con permisos de pantalla y una tableta física.
