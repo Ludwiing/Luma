@@ -1,0 +1,115 @@
+name: Compilar Luma
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Etiqueta de Luma
+        required: true
+        type: choice
+        options: [v0.3.1]
+        default: v0.3.1
+      platform:
+        description: Plataforma
+        type: choice
+        options: [all, linux, macos, windows]
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            runner: ubuntu-22.04
+          - platform: windows
+            runner: windows-2025
+          - platform: macos
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    env:
+      BUILD_TAG: ${{ inputs.tag }}
+      CARGO_TERM_COLOR: never
+    steps:
+      - name: Obtener las herramientas de empaquetado
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: packaging
+          path: tools
+      - name: Obtener el código de la etiqueta
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+          path: source
+      - name: Comprobar etiqueta y entorno
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BUILD_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tr -d '\r' < Cargo.toml | grep -Fx "version = \"${BUILD_TAG#v}\""
+          test "$(git rev-parse HEAD)" = f005108bf12e60e80452fd20bd4ad4e6b9c8294e
+          rustup default stable
+          cargo --version
+          rustc -Vv
+      - name: Compilar y probar en Linux
+        if: matrix.platform == 'linux' && (inputs.platform == 'all' || inputs.platform == 'linux')
+        working-directory: source
+        run: |
+          set -eu
+          cargo build --release --locked
+          cargo test --release --locked
+          ./target/release/luma --doctor
+          tar -C target/release -czf linux-x64.tar.gz luma
+      - name: Crear paquete universal para macOS
+        if: matrix.platform == 'macos' && (inputs.platform == 'all' || inputs.platform == 'macos')
+        working-directory: source
+        run: bash ../tools/packaging/macos/pack-macos.sh
+      - name: Verificar el instalador de Windows en el entorno de pruebas
+        if: matrix.platform == 'windows' && (inputs.platform == 'all' || inputs.platform == 'windows')
+        working-directory: source
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo build --release --locked
+          if ($LASTEXITCODE) { throw "Cargo build failed" }
+          cargo test --release --locked
+          if ($LASTEXITCODE) { throw "Cargo test failed" }
+          & ../tools/packaging/windows/build-msi.ps1
+          $msi = (Get-Item 'target/release/*.msi').FullName
+          $exe = Join-Path $env:LOCALAPPDATA 'Luma/Luma.exe'
+          $setup = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/i `"$msi`" /qn /norestart /L*v install.log"
+          if ($setup.ExitCode -ne 0) {
+            Get-Content install.log -Tail 75
+            throw "Installation failed: $($setup.ExitCode)"
+          }
+          if ((Get-FileHash $exe).Hash -ne (Get-FileHash 'target/release/luma.exe').Hash) {
+            throw "Installed binary does not match"
+          }
+          $check = Start-Process $exe -Wait -PassThru -ArgumentList '--doctor'
+          if ($check.ExitCode -ne 0) { throw "Luma diagnostic failed" }
+          $remove = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/x `"$msi`" /qn /norestart"
+          if (($remove.ExitCode -ne 0) -or (Test-Path $exe)) { throw "Uninstall failed" }
+      - name: Guardar los ejecutables para revisión
+        if: inputs.platform == 'all' || inputs.platform == matrix.platform
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: luma-${{ matrix.platform }}
+          if-no-files-found: error
+          retention-days: 5
+          path: |
+            source/linux-x64.tar.gz
+            source/target/release/luma.exe
+            source/target/release/*.msi
+            source/dist/*.zip
