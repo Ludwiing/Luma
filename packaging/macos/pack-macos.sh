@@ -66,7 +66,7 @@ xcrun lipo -create "$CARGO_TARGET_DIR/$arm/release/luma" \
     "$CARGO_TARGET_DIR/$intel/release/luma" -output "$bin"
 chmod 755 "$bin"
 xcrun lipo -archs "$bin"
-xcrun lipo -verify_arch arm64 x86_64 "$bin"
+xcrun lipo "$bin" -verify_arch arm64 x86_64
 xcrun otool -arch all -L "$bin" > "$temp/libraries.txt"
 if grep -E '^[[:space:]]+(/opt/homebrew/|/usr/local/|/Users/|/private/|@rpath/)' "$temp/libraries.txt" >/dev/null; then
     die 'El ejecutable enlaza una biblioteca externa que requiere revisión.'
@@ -160,7 +160,7 @@ ditto -x -k "$archive" "$temp/check"
 unpacked="$temp/check/$name/Luma.app"
 [[ -x "$unpacked/Contents/MacOS/Luma" && -s "$unpacked/Contents/Resources/Luma.icns" ]] ||
     die 'Falta el ejecutable o el icono al descomprimir.'
-xcrun lipo -verify_arch arm64 x86_64 "$unpacked/Contents/MacOS/Luma"
+xcrun lipo "$unpacked/Contents/MacOS/Luma" -verify_arch arm64 x86_64
 codesign --verify --strict --all-architectures --verbose=2 "$unpacked"
 mkdir -p "$output"
 mv "$archive" "$output/$name.zip"
