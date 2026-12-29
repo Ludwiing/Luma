@@ -9,6 +9,11 @@ on:
         type: choice
         options: [v0.3.1]
         default: v0.3.1
+      mac_runner:
+        description: Equipo de compilación para macOS
+        type: choice
+        options: [macos-26, macos-15-intel]
+        default: macos-26
       platform:
         description: Plataforma
         type: choice
@@ -30,7 +35,7 @@ jobs:
           - platform: windows
             runner: windows-2025
           - platform: macos
-            runner: macos-26
+            runner: ${{ inputs.mac_runner }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 35
     env:

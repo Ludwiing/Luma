@@ -1,13 +1,13 @@
 #!/bin/bash
-# Desde un checkout de Luma v0.3.1 en un runner macOS arm64 con Xcode y rustup:
+# Desde un checkout de Luma v0.3.1 en un runner macOS con Xcode y rustup:
 #   bash /ruta/pack-macos.sh
 # Se puede cambiar el directorio de salida con OUTPUT_DIR. No publica ni sube nada.
 set -euo pipefail
 umask 022
 
 die() { printf 'Error. %s\n' "$*" >&2; exit 1; }
-[[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]] ||
-    die 'Ejecuta este script en macOS sobre Apple Silicon, sin Rosetta.'
+[[ "$(uname -s)" == Darwin ]] ||
+    die 'Ejecuta este script en macOS con las herramientas de Xcode.'
 
 version=0.3.1
 revision=f005108bf12e60e80452fd20bd4ad4e6b9c8294e
@@ -45,6 +45,11 @@ done
 
 arm=aarch64-apple-darwin
 intel=x86_64-apple-darwin
+case "$(uname -m)" in
+    arm64) native="$arm" ;;
+    x86_64) native="$intel" ;;
+    *) die 'Arquitectura de compilación desconocida.' ;;
+esac
 rustup toolchain install stable --profile minimal --no-self-update
 rustup target add --toolchain stable "$arm" "$intel"
 rustup run stable rustc --version
@@ -59,7 +64,7 @@ export CARGO_ENCODED_RUSTFLAGS="$flags"
 (
     cd "$src"
     rustup run stable cargo build --locked --release --bin luma --target "$arm" --target "$intel"
-    rustup run stable cargo test --locked --release --bin luma --target "$arm"
+    rustup run stable cargo test --locked --release --bin luma --target "$native"
 )
 
 xcrun lipo -create "$CARGO_TARGET_DIR/$arm/release/luma" \
@@ -145,7 +150,7 @@ El Finder busca FFmpeg en las rutas habituales de Homebrew. Si usas otra instala
 
 ## Alcance de esta compilación
 
-El empaquetado comprueba el enlace de las dos arquitecturas, ejecuta las pruebas unitarias predeterminadas en Apple Silicon y verifica la firma tras extraer el ZIP. La captura, los permisos, el monitor virtual, el receptor de iOS y el funcionamiento en hardware Intel necesitan pruebas en equipos reales.
+El empaquetado comprueba el enlace de las dos arquitecturas, ejecuta las pruebas unitarias predeterminadas en la arquitectura del equipo de compilación y verifica la firma tras extraer el ZIP. La captura, los permisos, el monitor virtual, el receptor de iOS y el funcionamiento de la aplicación necesitan pruebas en equipos reales.
 
 Se conservan las notas originales de [Mac.md](Mac.md) y [Avisos.txt](Avisos.txt) de la etiqueta v0.3.1. El ZIP incluye las licencias de terceros y los fuentes opcionales del visor para iPad y iPhone. Las instrucciones de Niri en la guía del iPad solo se aplican a Linux.
 GUIDE
